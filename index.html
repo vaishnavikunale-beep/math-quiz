@@ -1,0 +1,123 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Maths Quiz</title>
+<style>
+  body { font-family: Arial; text-align: center; margin-top: 50px; }
+  input { font-size: 20px; width: 100px; }
+  button { font-size: 18px; padding: 5px 15px; margin-top: 20px; }
+  #progress { width: 300px; height: 20px; }
+  .correct { background-color: lightgreen; }
+  .wrong { background-color: pink; }
+</style>
+</head>
+<body>
+
+<h1 id="question">Question appears here</h1>
+<input type="text" id="answer" />
+<br>
+<button onclick="checkAnswer()">Submit</button>
+
+<h2 id="score">Score: 0</h2>
+<h3 id="timer">Time Left: 10s</h3>
+<progress id="progress" value="0" max="10"></progress>
+<p id="progressText">0/10</p>
+
+<script>
+let score = 0;
+let questionCount = 0;
+let answer = 0;
+let answered = false;
+let timeLeft = 10;
+let timerInterval;
+
+function startTimer() {
+    timeLeft = 10;
+    document.getElementById("timer").innerText = Time Left: ${timeLeft}s;
+    clearInterval(timerInterval);
+    timerInterval = setInterval(() => {
+        timeLeft--;
+        document.getElementById("timer").innerText = Time Left: ${timeLeft}s;
+        if(timeLeft <= 0) {
+            clearInterval(timerInterval);
+            checkAnswer(); // Auto-submit when time's up
+        }
+    }, 1000);
+}
+
+function generateQuestion() {
+    if (questionCount >= 10) {
+        restartQuiz();
+        return;
+    }
+
+    answered = false;
+    document.getElementById("answer").value = "";
+
+    const num1 = Math.floor(Math.random() * 10) + 1;
+    const num2 = Math.floor(Math.random() * 10) + 1;
+    const ops = ["+", "-", "*"];
+    const op = ops[Math.floor(Math.random() * ops.length)];
+
+    answer = eval(${num1}${op}${num2});
+    document.getElementById("question").innerText = ${num1} ${op} ${num2};
+
+    document.getElementById("progress").value = questionCount;
+    document.getElementById("progressText").innerText = ${questionCount}/10;
+
+    startTimer(); // Start timer
+}
+
+function checkAnswer() {
+    if (answered) return;
+
+    const inputBox = document.getElementById("answer");
+    const userAnswer = inputBox.value;
+
+    // Flash color for correct/wrong
+    if (userAnswer !== "" && !isNaN(userAnswer)) {
+        if (parseInt(userAnswer) === answer) {
+            score++;
+            inputBox.classList.add("correct");
+        } else {
+            inputBox.classList.add("wrong");
+        }
+    } else {
+        inputBox.classList.add("wrong");
+    }
+
+    answered = true;
+    clearInterval(timerInterval);
+
+    questionCount++;
+    document.getElementById("score").innerText = Score: ${score};
+
+    // Remove color flash and go to next question
+    setTimeout(() => {
+        inputBox.classList.remove("correct", "wrong");
+        generateQuestion();
+    }, 500);
+}
+
+function restartQuiz() {
+    score = 0;
+    questionCount = 0;
+    answered = false;
+    clearInterval(timerInterval);
+
+    document.getElementById("score").innerText = Score: 0;
+    document.getElementById("progress").value = 0;
+    document.getElementById("progressText").innerText = 0/10;
+    document.getElementById("question").innerText = "New Quiz Started!";
+    document.getElementById("timer").innerText = Time Left: 10s;
+    setTimeout(generateQuestion, 1000);
+}
+
+// Start the quiz
+generateQuestion();
+</script>
+
+</body>
+</html>
